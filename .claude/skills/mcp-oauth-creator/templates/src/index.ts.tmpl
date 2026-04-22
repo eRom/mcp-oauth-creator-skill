@@ -1,0 +1,16 @@
+#!/usr/bin/env bun
+import { createServer } from './server-factory.js';
+import { runStdio } from './transport/stdio.js';
+import { runHttp } from './transport/http.js';
+
+const mode = process.argv[2] ?? process.env.MCP_TRANSPORT ?? 'stdio';
+const server = createServer();
+
+if (mode === 'http') {
+  await runHttp(server);
+} else if (mode === 'stdio') {
+  await runStdio(server);
+} else {
+  console.error(`Unknown transport: ${mode} (expected 'stdio' or 'http')`);
+  process.exit(1);
+}
