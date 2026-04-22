@@ -1,0 +1,50 @@
+# mcp-{{name}}
+
+{{description}}
+
+## Quickstart
+
+### Stdio (Claude Desktop, Claude Code)
+
+```bash
+bun install
+bun run build
+```
+
+Add to your Claude Desktop config (`~/Library/Application Support/Claude/claude_desktop_config.json`) :
+
+```json
+{
+  "mcpServers": {
+    "{{name}}": {
+      "command": "bunx",
+      "args": ["mcp-{{name}}"]
+    }
+  }
+}
+```
+
+### HTTP + OAuth (claude.ai, ChatGPT)
+
+```bash
+bun install
+bun run dev:http &       # starts server on PORT (default 3000)
+bash scripts/dev-tunnel.sh   # exposes via cloudflared, writes MCP_PUBLIC_URL to .env
+```
+
+Then:
+1. claude.ai → Settings → Connectors → Add custom connector
+2. Server URL: `<MCP_PUBLIC_URL>/mcp/stream`
+3. Coller `oauthClientId` et `oauthClientSecret` depuis `~/.config/{{name}}/config.json`
+
+## Test
+
+```bash
+bun run evals  # runs eval harness against the MCP
+```
+
+## Files
+
+- `src/tools/index.ts` — register your tools here
+- `src/oauth/provider.ts` — single-user OAuth 2.1 (do not modify unless you know what you're doing)
+- `~/.config/{{name}}/config.json` — auto-generated tokens & client credentials (chmod 0600)

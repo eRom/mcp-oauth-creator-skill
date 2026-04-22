@@ -1,0 +1,31 @@
+{
+  "name": "mcp-{{name}}",
+  "version": "0.1.0",
+  "description": "{{description}}",
+  "type": "module",
+  "bin": {
+    "mcp-{{name}}": "./dist/index.js",
+    "mcp-{{name}}-http": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "bun build src/index.ts --outdir=dist --target=node --format=esm",
+    "dev": "bun run src/index.ts",
+    "dev:http": "bun run src/index.ts http",
+    "tunnel": "bash scripts/dev-tunnel.sh",
+    "evals": "bun run scripts/run-evals.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.0.4",
+    "express": "^5.0.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.6.0"
+  },
+  "engines": {
+    "bun": ">=1.1.0"
+  }
+}
