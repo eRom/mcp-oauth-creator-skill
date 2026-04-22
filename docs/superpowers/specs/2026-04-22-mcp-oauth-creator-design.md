@@ -41,7 +41,7 @@ mcp-oauth-creator/
 ├── SKILL.md                          # Front-matter + workflow 4 phases + garde-fous
 ├── reference/
 │   ├── oauth-pattern.md              # Single-user OAuth 2.1 + PKCE expliqué
-│   ├── streamable-http.md            # Transport MCP HTTP + sessions + Bearer (pattern Hono)
+│   ├── streamable-http.md            # Transport MCP HTTP + sessions + Bearer (pattern Express)
 │   ├── transports.md                 # Décision stdio vs HTTP + table comparative
 │   ├── tool-conventions.md           # Repris de mcp-builder (naming, schemas, annotations)
 │   └── evaluation.md                 # 10 questions QA + adaptation Bearer auth HTTP
@@ -58,7 +58,7 @@ mcp-oauth-creator/
     │   │   └── index.ts.tmpl         # registerAllTools(server) — vide, à remplir
     │   ├── transport/
     │   │   ├── stdio.ts              # runStdio(server) — StdioServerTransport
-    │   │   └── http.ts               # runHttp(server) — Hono + OAuth + Streamable
+    │   │   └── http.ts               # runHttp(server) — Express + OAuth + Streamable
     │   ├── oauth/
     │   │   ├── provider.ts           # SingleUserOAuthProvider (clone direct agent-brain)
     │   │   └── routes.ts             # /.well-known/oauth*, /authorize, /token
