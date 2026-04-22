@@ -1,0 +1,30 @@
+import { z } from 'zod';
+import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+
+/**
+ * Register all MCP tools on the given server.
+ *
+ * Tools are transport-agnostic — they work identically over stdio and HTTP.
+ *
+ * Convention (see reference/tool-conventions.md) :
+ *   server.tool(name, zodSchema, annotations, handler)
+ */
+export function registerAllTools(server: McpServer): void {
+  // Example tool — replace with your own.
+  server.tool(
+    '{{name}}_ping',
+    {
+      message: z.string().optional().describe('Optional message to echo'),
+    },
+    {
+      title: 'Ping',
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    async ({ message }) => ({
+      content: [{ type: 'text', text: `pong: ${message ?? 'hello'}` }],
+    }),
+  );
+}
