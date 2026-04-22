@@ -1,0 +1,108 @@
+import { existsSync, mkdirSync, readFileSync, writeFileSync, chmodSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { homedir } from 'node:os';
+import { randomBytes } from 'node:crypto';
+
+/**
+ * User-facing config for mcp-{{name}}.
+ *
+ * Stored at ~/.config/{{name}}/config.json (mode 600).
+ *
+ * Persists:
+ * - streamToken : Bearer for the Streamable HTTP transport
+ * - oauthClientId / oauthClientSecret : single pre-registered OAuth client
+ *   (no Dynamic Client Registration)
+ * - publicUrl : public HTTPS URL exposed by the tunnel (cloudflared/etc).
+ *   Env var MCP_PUBLIC_URL overrides the persisted value.
+ */
+
+export interface UserConfig {
+  streamToken?: string;
+  oauthClientId?: string;
+  oauthClientSecret?: string;
+  publicUrl?: string;
+}
+
+const CONFIG_DIR = resolve(homedir(), '.config', '{{name}}');
+const CONFIG_PATH = resolve(CONFIG_DIR, 'config.json');
+
+export function getConfigPath(): string {
+  return CONFIG_PATH;
+}
+
+function readConfig(): UserConfig {
+  if (!existsSync(CONFIG_PATH)) return {};
+  try {
+    return JSON.parse(readFileSync(CONFIG_PATH, 'utf8')) as UserConfig;
+  } catch {
+    return {};
+  }
+}
+
+function writeConfig(cfg: UserConfig): void {
+  mkdirSync(dirname(CONFIG_PATH), { recursive: true });
+  writeFileSync(CONFIG_PATH, JSON.stringify(cfg, null, 2) + '\n', { mode: 0o600 });
+  chmodSync(CONFIG_PATH, 0o600);
+}
+
+export function getStreamToken(): string {
+  const cfg = readConfig();
+  if (cfg.streamToken && cfg.streamToken.length > 0) return cfg.streamToken;
+  const token = randomBytes(32).toString('hex');
+  writeConfig({ ...cfg, streamToken: token });
+  return token;
+}
+
+export function regenerateStreamToken(): string {
+  const cfg = readConfig();
+  const token = randomBytes(32).toString('hex');
+  writeConfig({ ...cfg, streamToken: token });
+  return token;
+}
+
+export interface OAuthClient {
+  clientId: string;
+  clientSecret: string;
+}
+
+export function getOAuthClient(): OAuthClient {
+  const cfg = readConfig();
+  if (cfg.oauthClientId && cfg.oauthClientSecret) {
+    return { clientId: cfg.oauthClientId, clientSecret: cfg.oauthClientSecret };
+  }
+  const clientId = `{{name}}-${randomBytes(8).toString('hex')}`;
+  const clientSecret = randomBytes(32).toString('hex');
+  writeConfig({ ...cfg, oauthClientId: clientId, oauthClientSecret: clientSecret });
+  return { clientId, clientSecret };
+}
+
+export function regenerateOAuthClient(): OAuthClient {
+  const cfg = readConfig();
+  const clientId = `{{name}}-${randomBytes(8).toString('hex')}`;
+  const clientSecret = randomBytes(32).toString('hex');
+  writeConfig({ ...cfg, oauthClientId: clientId, oauthClientSecret: clientSecret });
+  return { clientId, clientSecret };
+}
+
+export function getPublicUrl(): string | undefined {
+  const fromEnv = process.env.MCP_PUBLIC_URL;
+  if (fromEnv && fromEnv.length > 0) return fromEnv;
+  const cfg = readConfig();
+  return cfg.publicUrl;
+}
+
+export function setPublicUrl(url: string): void {
+  const cfg = readConfig();
+  writeConfig({ ...cfg, publicUrl: url });
+}
+
+export function getAllowedRedirectUris(): string[] {
+  const fromEnv = process.env.ALLOWED_REDIRECT_URIS;
+  if (fromEnv && fromEnv.length > 0) {
+    return fromEnv.split(',').map((s) => s.trim()).filter(Boolean);
+  }
+  return [
+    'https://claude.ai/api/mcp/auth_callback',
+    'https://claude.com/api/mcp/auth_callback',
+  ];
+}
