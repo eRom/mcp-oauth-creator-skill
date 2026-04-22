@@ -24,7 +24,7 @@ Le skill s'inspire de :
 | 1 | OAuth single-user (clone agent-brain) | Couvre 95% des use cases ; multi-tenant = autre skill |
 | 2 | TypeScript only | Cohérent avec stack Romain ; faire UNE chose bien |
 | 3 | Hybride doc + templates | OAuth/HTTP = code copié (sécurité), tools = doc (créativité) |
-| 4 | Bun + Hono | Runtime préféré Romain ; Hono = standard MCP HTTP moderne |
+| 4 | Bun (runtime) + Express (framework HTTP) | Runtime préféré Romain ; Express imposé par l'API Node-style du SDK MCP (`mcpAuthRouter`, `StreamableHTTPServerTransport.handleRequest`) — Hono pur sur Bun.serve() incompatible directement |
 | 5 | Config dans `~/.config/{name}/config.json` (chmod 0o600) | Token survit aux clones, hors-repo |
 | 6 | Helper `scripts/dev-tunnel.sh` (cloudflared) | URL publique = friction principale, à éliminer |
 | 7 | Pas de DB par défaut | La majorité des MCPs wrappent une API externe |
@@ -46,7 +46,7 @@ mcp-oauth-creator/
 │   ├── tool-conventions.md           # Repris de mcp-builder (naming, schemas, annotations)
 │   └── evaluation.md                 # 10 questions QA + adaptation Bearer auth HTTP
 └── templates/
-    ├── package.json.tmpl             # Bun + Hono + @modelcontextprotocol/sdk + zod
+    ├── package.json.tmpl             # Bun + Express + @modelcontextprotocol/sdk + zod
     ├── tsconfig.json
     ├── .env.example                  # PORT, PUBLIC_URL, ALLOWED_REDIRECT_URIS
     ├── .gitignore.tmpl
@@ -60,7 +60,7 @@ mcp-oauth-creator/
     │   │   ├── stdio.ts              # runStdio(server) — StdioServerTransport
     │   │   └── http.ts               # runHttp(server) — Hono + OAuth + Streamable
     │   ├── oauth/
-    │   │   ├── provider.ts           # SingleUserOAuthProvider (port Hono d'agent-brain)
+    │   │   ├── provider.ts           # SingleUserOAuthProvider (clone direct agent-brain)
     │   │   └── routes.ts             # /.well-known/oauth*, /authorize, /token
     │   └── config/
     │       └── user-config.ts        # ~/.config/{name}/config.json (chmod 0o600)
@@ -169,7 +169,7 @@ else await runStdio(server);
 | SDK MCP évolue, templates cassent | Version pinnée + note "tester avec MCP Inspector après bump" |
 | Cloudflared down/lent | `dev-tunnel.sh` documente alternatives (ngrok, Tailscale Funnel) |
 | Token leak via `.env` commité | `.gitignore.tmpl` inclut `.env` + rappel doc |
-| Hono+Bun nouveau pour Claude → erreurs | `reference/streamable-http.md` montre le pattern Hono exact pour mount du SDK |
+| SDK Express pattern + Bun runtime → comportements subtils | `reference/streamable-http.md` montre le pattern Express exact ; smoke test Bun-on-Express en CI |
 
 ## 9. Décisions ouvertes (au scaffold, pas au skill)
 
